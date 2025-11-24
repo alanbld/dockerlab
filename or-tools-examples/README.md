@@ -196,17 +196,137 @@ pip install pymoo
 - **Best for**: Enterprise applications
 - **Website**: https://www.ibm.com/products/ilog-cplex-optimization-studio
 
+### Rust Solutions
+
+Rust has a growing ecosystem for optimization with performance benefits:
+
+#### 1. **good_lp** (Recommended for Rust LP/MIP)
+```toml
+[dependencies]
+good_lp = "1.7"
+```
+
+- **Best for**: Linear and mixed-integer programming in Rust
+- **Pros**: User-friendly API, supports multiple solver backends (CBC, GLPK, HiGHS, Clarabel)
+- **Cons**: Smaller ecosystem than Python alternatives
+- **Use case**: When you need LP/MIP in Rust applications
+- **Repository**: [rust-or/good_lp](https://github.com/rust-or/good_lp)
+
+**Example**:
+```rust
+use good_lp::*;
+
+let mut problem = ProblemVariables::new();
+let x = problem.add(variable().min(0));
+problem.optimise(x).solve()?;
+```
+
+#### 2. **lp-modeler**
+```toml
+[dependencies]
+lp-modeler = "0.4"
+```
+
+- **Best for**: LP modeling with Rust
+- **Pros**: Simple modeling API, CBC solver support
+- **Cons**: Less active than good_lp
+- **Repository**: [rust-or/rust-lp-modeler](https://github.com/rust-or/rust-lp-modeler)
+
+#### 3. **HiGHS** (Bindings)
+```toml
+[dependencies]
+highs = "1.7"
+```
+
+- **Best for**: High-performance parallel LP/MIP solving
+- **Pros**: Fast, parallel solver, MIT licensed, written in C++ with Rust bindings
+- **Cons**: Requires C++ dependencies
+- **Use case**: When performance is critical
+
+#### 4. **Clarabel**
+```toml
+[dependencies]
+clarabel = "0.7"
+```
+
+- **Best for**: Convex optimization (pure Rust)
+- **Pros**: Written entirely in Rust, no external dependencies, fast
+- **Cons**: No integer variable support
+- **Use case**: Convex optimization problems where you want pure Rust
+
+#### 5. **argmin**
+```toml
+[dependencies]
+argmin = "0.9"
+```
+
+- **Best for**: General optimization framework
+- **Pros**: Pure Rust, wide range of algorithms, consistent interface
+- **Cons**: Not specialized for LP/MIP
+- **Use case**: Gradient-based optimization, minimization problems
+- **Website**: [argmin-rs.org](https://argmin-rs.org/)
+
+#### 6. **pcp** (Constraint Programming)
+```toml
+[dependencies]
+pcp = "1.0"
+```
+
+- **Best for**: Constraint satisfaction problems (CSP)
+- **Pros**: Pure Rust constraint programming
+- **Cons**: Less mature than OR-Tools CP-SAT
+- **Repository**: [ptal/pcp](https://github.com/ptal/pcp)
+
+#### 7. **Ipopt** (Bindings)
+```toml
+[dependencies]
+ipopt = "0.5"
+```
+
+- **Best for**: Nonlinear optimization
+- **Pros**: Safe Rust bindings to mature C++ library
+- **Cons**: Requires Ipopt C++ library installed
+- **Use case**: Large-scale nonlinear constrained optimization
+
+#### 8. **OpEn** (Optimization Engine)
+```toml
+[dependencies]
+optimization_engine = "0.9"
+```
+
+- **Best for**: Embedded and real-time optimization
+- **Pros**: Fast, generates C code, suitable for embedded systems
+- **Cons**: Specialized use case
+- **Website**: [OpEn Documentation](https://alphaville.github.io/optimization-engine/docs/openrust-basic)
+
+### Why Consider Rust?
+
+**Performance**: Rust often matches or exceeds C/C++ performance with memory safety guarantees.
+
+**Deployment**: Single binary with no runtime dependencies makes deployment simpler.
+
+**Safety**: Memory safety without garbage collection prevents entire classes of bugs.
+
+**Concurrency**: Fearless concurrency enables efficient parallel optimization.
+
+**Trade-offs**: Smaller ecosystem than Python, steeper learning curve, longer compile times.
+
 ## Recommendation Matrix
 
 | Use Case | Recommended Tool | Reason |
 |----------|-----------------|---------|
-| Learning optimization | **PuLP** | Simplest to learn |
+| Learning optimization | **PuLP** (Python) | Simplest to learn |
 | Price optimization (like these examples) | **OR-Tools** or **PuLP** | Both handle LP/MIP well |
 | Complex scheduling/routing | **OR-Tools** | Best-in-class routing library |
 | Academic research | **Pyomo** | Solver flexibility, community |
 | Small problems with SciPy | **scipy.optimize** | Already integrated |
 | Industrial scale | **Gurobi** or **CPLEX** | Performance critical |
 | Multi-objective optimization | **pymoo** | Specialized for this |
+| Rust LP/MIP | **good_lp** | Best Rust LP library |
+| Rust high-performance | **HiGHS** (Rust bindings) | Parallel solver |
+| Rust pure/no deps | **Clarabel** | Pure Rust convex solver |
+| Rust constraint programming | **pcp** | Pure Rust CSP |
+| Systems/embedded optimization | **OpEn** (Rust) | Real-time, embedded |
 
 ## Migrating These Examples to Modern Tools
 
@@ -253,6 +373,71 @@ from scipy.optimize import linprog
 # Minimize c @ x
 result = linprog(c, A_ub=A, b_ub=b, bounds=bounds)
 ```
+
+### Option 4: Rewrite in Rust with good_lp
+
+For performance-critical applications or Rust projects:
+
+```rust
+use good_lp::*;
+use std::collections::HashMap;
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Create problem
+    let mut vars = ProblemVariables::new();
+
+    // Create 2D matrix of variables for final prices
+    let mut final_prices = HashMap::new();
+    for i in 0..rows {
+        for j in 0..cols {
+            let var = vars.add(variable()
+                .min(initial_price[i][j] / 2.0)
+                .name(format!("price_{}_{}", i, j)));
+            final_prices.insert((i, j), var);
+        }
+    }
+
+    // Create scattering variables
+    let iscattering = vars.add(variable().min(0.0).max(0.4));
+    let dscattering = vars.add(variable().min(0.0).max(0.2));
+
+    // Build objective: minimize sum of prices + penalties
+    let mut objective = Expression::from(iscattering * 10000.0 + dscattering * 45000.0);
+    for i in 0..rows {
+        for j in 0..cols {
+            if price_variation[i][j] >= 0.0 {
+                objective += final_prices[&(i, j)];
+            }
+        }
+    }
+
+    let solution = vars
+        .minimise(objective)
+        .using(default_solver)
+        .solve()?;
+
+    // Extract results
+    for i in 0..rows {
+        for j in 0..cols {
+            let price = solution.value(final_prices[&(i, j)]);
+            println!("Price[{}][{}] = {}", i, j, price);
+        }
+    }
+
+    Ok(())
+}
+```
+
+**Benefits of Rust version**:
+- 10-100x faster execution
+- Single binary deployment
+- Memory safety guarantees
+- No runtime dependencies
+
+**Trade-offs**:
+- More verbose code
+- Longer development time
+- Steeper learning curve
 
 ## Files in This Archive
 
@@ -301,3 +486,11 @@ For new projects, consider:
 - [Python for Operations Research Wiki](https://wiki.python.org/moin/PythonForOperationsResearch)
 - [Comparison of optimization software - Wikipedia](https://en.wikipedia.org/wiki/Comparison_of_optimization_software)
 - [pymoo: Multi-objective Optimization](https://pymoo.org/)
+- [pcp: Constraint Programming in Rust](https://github.com/ptal/pcp)
+- [good_lp: Linear Programming for Rust](https://github.com/rust-or/good_lp)
+- [rust-lp-modeler: LP Modeler in Rust](https://github.com/rust-or/rust-lp-modeler)
+- [Ipopt Rust Bindings](https://docs.rs/ipopt/latest/ipopt/)
+- [OpEn: Optimization Engine Documentation](https://alphaville.github.io/optimization-engine/docs/openrust-basic)
+- [argmin: Optimization in Pure Rust](https://argmin-rs.org/)
+- [HiGHS Rust Bindings](https://docs.rs/highs)
+- [Constraint Solvers with Rust and WebAssembly](https://hugozap.com/posts/constraint-solvers-rust-wasm/)
