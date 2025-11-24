@@ -1,0 +1,26 @@
+{
+	"Categories" : 3,
+	"Occupancies" : 3,
+	"InitialPrice" : [
+		{"value": 110,"Category": 0,"Occupancy": 0},
+		{"value": 220,"Category": 0,"Occupancy": 1},
+		{"value": 330,"Category": 0,"Occupancy": 2},
+		{"value": 250,"Category": 1,"Occupancy": 0},
+		{"value": 270,"Category": 1,"Occupancy": 1},
+		{"value": 440,"Category": 1,"Occupancy": 2},
+		{"value": 260,"Category": 2,"Occupancy": 0},
+		{"value": 320,"Category": 2,"Occupancy": 1},
+		{"value": 500,"Category": 2,"Occupancy": 2}
+	],
+	"PriceVariation" : [
+	{"value": 160,"Category": 0,"Occupancy": 0},
+	{"value": 0,"Category": 0,"Occupancy": 1},
+	{"value": 0,"Category": 0,"Occupancy": 2},
+	{"value": 0,"Category": 1,"Occupancy": 0},
+	{"value": -10,"Category": 1,"Occupancy": 1},
+	{"value": 0,"Category": 1,"Occupancy": 2},
+	{"value": 20,"Category": 2,"Occupancy": 0},
+	{"value": 0,"Category": 2,"Occupancy": 1},
+	{"value": 0,"Category": 2,"Occupancy": 2}
+	]
+}

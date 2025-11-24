@@ -1,0 +1,70 @@
+.*~
+*~
+Makefile.local
+
+dependencies/archives/
+!dependencies/archives/autoconf.patch
+!dependencies/archives/patchelf-0.8.tar.gz
+
+dependencies/install/
+dependencies/sources/
+
+
+or-tools*.tar.gz
+or-tools*.zip
+*.a
+*.o
+*.so
+*.py[co]
+*.lib
+*.exp
+*.pdb
+*.ass
+
+bin/
+ortools/gen/
+objs/
+temp/
+lib/
+examples/csharp/solution/*.csproj
+examples/csharp/*.sln
+
+src/bazel-*
+examples/bazel-*
+
+tools/docker/export
+
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Compiled Dynamic libraries
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.app
+
+*build*/*
+.idea/*
+.idea/
+build/
